@@ -1,0 +1,137 @@
+name: ADITO Engine Release
+
+on:
+  push:
+    tags:
+      - 'flowable-7.2.0.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'ADITO engine release version to deploy (for example 7.2.0.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  MAVEN_ARGS: >-
+    -B -V --no-transfer-progress
+    -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
+
+jobs:
+  release:
+    name: Test and deploy engine 7.2.0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Determine release version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            VERSION="${INPUT_VERSION}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            if [[ "${TAG}" != flowable-7.2.0.* ]]; then
+              echo "::error::Unexpected tag '${TAG}' (expected flowable-7.2.0.<build>)"
+              exit 1
+            fi
+            VERSION="${TAG#flowable-}"
+          fi
+          if ! [[ "${VERSION}" =~ ^7\.2\.0\.[0-9]+$ ]]; then
+            echo "::error::Invalid release version '${VERSION}' (expected 7.2.0.<build>)"
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Configure Maven for Reposilite
+        env:
+          REPOSILITE_USERNAME: ${{ secrets.REPOSILITE_USERNAME }}
+          REPOSILITE_PASSWORD: ${{ secrets.REPOSILITE_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from xml.sax.saxutils import escape
+          username = escape(os.environ.get("REPOSILITE_USERNAME", ""))
+          password = escape(os.environ.get("REPOSILITE_PASSWORD", ""))
+          if not username or not password:
+              raise SystemExit("Missing REPOSILITE_USERNAME or REPOSILITE_PASSWORD GitHub secrets")
+          base = "https://repo.platform.adito.cloud"
+          settings = f"""<?xml version="1.0" encoding="UTF-8"?>
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+            <mirrors>
+              <mirror>
+                <id>aditodefault</id>
+                <mirrorOf>*</mirrorOf>
+                <url>{base}/public/</url>
+              </mirror>
+            </mirrors>
+            <profiles>
+              <profile>
+                <id>aditodefault</id>
+                <properties>
+                  <repository.releases>{base}/releases/</repository.releases>
+                  <repository.snapshots>{base}/snapshots/</repository.snapshots>
+                </properties>
+              </profile>
+            </profiles>
+            <activeProfiles>
+              <activeProfile>aditodefault</activeProfile>
+            </activeProfiles>
+            <servers>
+              <server>
+                <id>aditodefault</id>
+                <username>{username}</username>
+                <password>{password}</password>
+              </server>
+              <server>
+                <id>adito.m2</id>
+                <username>{username}</username>
+                <password>{password}</password>
+              </server>
+            </servers>
+          </settings>
+          """
+          path = os.path.join(os.environ["RUNNER_TEMP"], "settings.xml")
+          with open(path, "w", encoding="utf-8") as handle:
+              handle.write(settings)
+          print(f"Wrote Maven settings to {path}")
+          PY
+
+      - name: Run ADITO engine tests
+        run: >
+          ./mvnw ${MAVEN_ARGS} --settings "${RUNNER_TEMP}/settings.xml"
+          test
+          -pl modules/flowable-bpmn-converter,modules/flowable-engine -am
+          -Dtest=AditoFormPropertyConverterTest,AditoFormExtensionsTest,AditoCrossVersionFormTest,AditoSchemaUpgrade65To72Test
+          -Dsurefire.failIfNoSpecifiedTests=false
+          -Dmaven.javadoc.skip=true
+
+      - name: Set release version from tag
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          ./mvnw ${MAVEN_ARGS} --settings "${RUNNER_TEMP}/settings.xml"
+          versions:set
+          -DnewVersion="${RELEASE_VERSION}"
+          -DgenerateBackupPoms=false
+          -DprocessAllModules=true
+
+      - name: Deploy engine modules to Reposilite
+        run: >
+          ./mvnw ${MAVEN_ARGS} --settings "${RUNNER_TEMP}/settings.xml"
+          deploy
+          -DskipTests -Dmaven.javadoc.skip=true
+          -pl modules/flowable-engine -am
