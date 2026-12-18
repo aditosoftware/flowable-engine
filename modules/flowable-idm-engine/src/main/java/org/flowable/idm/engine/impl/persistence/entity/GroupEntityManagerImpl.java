@@ -16,6 +16,7 @@ package org.flowable.idm.engine.impl.persistence.entity;
 import java.util.List;
 import java.util.Map;
 
+import org.flowable.aditoDataService.AditoUserService;
 import org.flowable.idm.api.Group;
 import org.flowable.idm.api.GroupQuery;
 import org.flowable.idm.api.event.FlowableIdmEventType;
@@ -62,7 +63,12 @@ public class GroupEntityManagerImpl
 
     @Override
     public GroupQuery createNewGroupQuery() {
-        return new GroupQueryImpl(getCommandExecutor());
+        return new GroupQueryImpl(getCommandExecutor(), null);
+    }
+
+    @Override
+    public GroupQuery createNewGroupQuery(AditoUserService aditoUserService) {
+        return new GroupQueryImpl(getCommandExecutor(), aditoUserService);
     }
 
     @Override

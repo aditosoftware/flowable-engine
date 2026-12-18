@@ -14,9 +14,13 @@ package org.flowable.ui.modeler.service;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.io.Reader;
+import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.xml.stream.XMLInputFactory;
@@ -51,6 +55,7 @@ import org.flowable.ui.modeler.model.ModelRepresentation;
 import org.flowable.ui.modeler.repository.ModelRepository;
 import org.flowable.ui.modeler.repository.ModelSort;
 import org.flowable.ui.modeler.serviceapi.ModelService;
+import org.flowable.ui.modeler.model.ModelKeyRepresentation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -219,6 +224,78 @@ public class FlowableModelQueryService {
             }
         } else {
             throw new BadRequestException("Invalid file name, only .bpmn and .bpmn20.xml files are supported not " + fileName);
+        }
+    }
+
+    public ModelRepresentation importProcessXML (HttpServletRequest request, String processXML, String userName)
+    {
+        try {
+            XMLInputFactory xif = XmlUtil.createSafeXmlInputFactory();
+            Reader xmlIn = new StringReader(processXML);
+            XMLStreamReader xtr = xif.createXMLStreamReader(xmlIn);
+            BpmnModel bpmnModel = bpmnXmlConverter.convertToBpmnModel(xtr);
+            if (CollectionUtils.isEmpty(bpmnModel.getProcesses())) {
+                throw new BadRequestException("No process found in definition");
+            }
+
+            if (bpmnModel.getLocationMap().size() == 0) {
+                BpmnAutoLayout bpmnLayout = new BpmnAutoLayout(bpmnModel);
+                bpmnLayout.execute();
+            }
+
+            ObjectNode modelNode = bpmnJsonConverter.convertToJson(bpmnModel);
+
+            org.flowable.bpmn.model.Process process = bpmnModel.getMainProcess();
+            String name = process.getId();
+            if (StringUtils.isNotEmpty(process.getName())) {
+                name = process.getName();
+            }
+            String description = process.getDocumentation();
+
+            ModelRepresentation model = new ModelRepresentation();
+            model.setKey(process.getId());
+            model.setName(name);
+            model.setDescription(description);
+            model.setModelType(AbstractModel.MODEL_TYPE_BPMN);
+            if (userName != null && !userName.isEmpty())
+            {
+                model.setCreatedBy(userName);
+                model.setLastUpdatedBy(userName);
+            }
+            Model newModel = new Model();
+
+            ModelKeyRepresentation modelKeyRepresentation = modelService.validateModelKey(null, model.getModelType(), model.getKey());
+            if (modelKeyRepresentation.isKeyAlreadyExists())
+            {
+                List<Model> existingModels = modelRepository.findByKeyAndType(model.getKey(), model.getModelType());
+                Optional<Model> optLatestModel = existingModels.stream().max((modelA, modelB) -> modelA.getVersion() - modelB.getVersion());
+                if (optLatestModel.isPresent())
+                {
+                    Model existingModel = optLatestModel.get();
+                    existingModel.setName(model.getName());
+                    existingModel.setKey(model.getKey());
+                    existingModel.setModelType(model.getModelType());
+                    existingModel.setDescription(model.getDescription());
+                    existingModel.setModelEditorJson(modelNode.toString());
+                    existingModel.setLastUpdated(Calendar.getInstance().getTime());
+                    if (model.getLastUpdatedBy() != null && !model.getLastUpdatedBy().isEmpty())
+                        existingModel.setLastUpdatedBy(model.getLastUpdatedBy());
+                    existingModel.setTenantId(model.getTenantId());
+
+                    newModel = modelService.createNewModelVersion(existingModel, existingModel.getComment(), SecurityUtils.getCurrentUserId());
+                }
+            }
+            else
+                newModel = modelService.createModel(model, modelNode.toString(), SecurityUtils.getCurrentUserId());
+
+            return new ModelRepresentation(newModel);
+
+        } catch (BadRequestException e) {
+            throw e;
+
+        } catch (Exception e) {
+            LOGGER.error("Import failed");
+            throw new BadRequestException("Import failed, error message " + e.getMessage());
         }
     }
     

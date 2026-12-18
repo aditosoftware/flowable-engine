@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
+import org.flowable.aditoDataService.AditoUserService;
 import org.flowable.idm.api.Group;
 import org.flowable.idm.api.Privilege;
 import org.flowable.idm.api.User;
@@ -26,6 +27,7 @@ import org.flowable.ui.common.service.exception.BadRequestException;
 import org.flowable.ui.common.service.exception.ConflictingRequestException;
 import org.flowable.ui.common.service.exception.NotFoundException;
 import org.flowable.ui.idm.model.UserInformation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class UserServiceImpl extends AbstractIdmService implements UserService {
 
+    @Autowired
+    private AditoUserService aditoUserService;
     private static final int MAX_USER_SIZE = 100;
 
     @Override
@@ -51,7 +55,7 @@ public class UserServiceImpl extends AbstractIdmService implements UserService {
     }
 
     protected UserQuery createUserQuery(String filter, String sort) {
-        UserQuery userQuery = identityService.createUserQuery();
+        UserQuery userQuery = identityService.createUserQuery(aditoUserService);
         if (StringUtils.isNotEmpty(filter)) {
             userQuery.userFullNameLikeIgnoreCase("%" + filter + "%");
         }
@@ -78,7 +82,7 @@ public class UserServiceImpl extends AbstractIdmService implements UserService {
 
     @Override
     public void updateUserDetails(String userId, String firstName, String lastName, String email, String tenantId) {
-        User user = identityService.createUserQuery().userId(userId).singleResult();
+        User user = identityService.createUserQuery(aditoUserService).userId(userId).singleResult();
         if (user != null) {
             user.setFirstName(firstName);
             user.setLastName(lastName);
@@ -91,7 +95,7 @@ public class UserServiceImpl extends AbstractIdmService implements UserService {
     @Override
     public void bulkUpdatePassword(List<String> userIds, String newPassword) {
         for (String userId : userIds) {
-            User user = identityService.createUserQuery().userId(userId).singleResult();
+            User user = identityService.createUserQuery(aditoUserService).userId(userId).singleResult();
             if (user != null) {
                 user.setPassword(newPassword);
                 identityService.updateUserPassword(user);
@@ -143,7 +147,7 @@ public class UserServiceImpl extends AbstractIdmService implements UserService {
         user.setTenantId(tenantId);
         identityService.saveUser(user);
 
-        User savedUser = identityService.createUserQuery().userId(id).singleResult();
+        User savedUser = identityService.createUserQuery(aditoUserService).userId(id).singleResult();
         savedUser.setPassword(password);
         identityService.updateUserPassword(savedUser);
 
@@ -152,7 +156,7 @@ public class UserServiceImpl extends AbstractIdmService implements UserService {
 
     @Override
     public UserInformation getUserInformation(String userId) {
-        User user = identityService.createUserQuery().userId(userId).singleResult();
+        User user = identityService.createUserQuery(aditoUserService).userId(userId).singleResult();
         if (user == null) {
             throw new NotFoundException();
         }

@@ -1,9 +1,9 @@
 /* Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -13,8 +13,9 @@
 
 package org.flowable.idm.engine.impl;
 
-import java.util.List;
-
+import com.google.gson.Gson;
+import org.flowable.aditoDataService.AditoUserService;
+import org.flowable.aditoDataService.model.UserGroupModel;
 import org.flowable.common.engine.api.FlowableIllegalArgumentException;
 import org.flowable.common.engine.api.query.CacheAwareQuery;
 import org.flowable.common.engine.impl.interceptor.CommandContext;
@@ -24,7 +25,11 @@ import org.flowable.idm.api.Group;
 import org.flowable.idm.api.GroupQuery;
 import org.flowable.idm.api.GroupQueryProperty;
 import org.flowable.idm.engine.impl.persistence.entity.GroupEntity;
+import org.flowable.idm.engine.impl.persistence.entity.GroupEntityImpl;
 import org.flowable.idm.engine.impl.util.CommandContextUtil;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author Joram Barrez
@@ -41,6 +46,8 @@ public class GroupQueryImpl extends AbstractQuery<GroupQuery, Group> implements 
     protected String userId;
     protected List<String> userIds;
 
+    private AditoUserService aditoUserService;
+
     public GroupQueryImpl() {
     }
 
@@ -48,8 +55,9 @@ public class GroupQueryImpl extends AbstractQuery<GroupQuery, Group> implements 
         super(commandContext);
     }
 
-    public GroupQueryImpl(CommandExecutor commandExecutor) {
+    public GroupQueryImpl(CommandExecutor commandExecutor, AditoUserService aditoUserService) {
         super(commandExecutor);
+        this.aditoUserService = aditoUserService;
     }
 
     @Override
@@ -145,12 +153,63 @@ public class GroupQueryImpl extends AbstractQuery<GroupQuery, Group> implements 
 
     @Override
     public long executeCount(CommandContext commandContext) {
-        return CommandContextUtil.getGroupEntityManager(commandContext).findGroupCountByQueryCriteria(this);
+        return executeList(commandContext).size();
     }
 
     @Override
     public List<Group> executeList(CommandContext commandContext) {
-        return CommandContextUtil.getGroupEntityManager(commandContext).findGroupByQueryCriteria(this);
+        List<Group> groups = new ArrayList<>();
+
+        if (this.aditoUserService != null)
+        {
+            try {
+                Map<String,List<String>> params = new LinkedHashMap<>();
+
+                _putIfSet(params, "id", this.id);
+                _putIfSet(params, "name", this.name);
+                _putIfSet(params, "nameLike", this.nameLike);
+                _putIfSet(params, "nameLikeIgnoreCase", this.nameLikeIgnoreCase);
+                _putIfSet(params, "userId", this.userId);
+                _putIfSet(params, "type", this.type);
+                if (this.ids != null && this.ids.size() > 0)
+                    params.put("ids", this.ids);
+                if (this.userIds != null && this.userIds.size() > 0)
+                    params.put("userIds", this.userIds);
+
+                Gson gson = new Gson();
+                Map<String,String> headers = new HashMap<>();
+                headers.put("Id", id);
+                headers.put("Ids", gson.toJson(ids));
+                headers.put("Name", name);
+                headers.put("Namelike", nameLike);
+                headers.put("Namelikeignorecase", nameLikeIgnoreCase);
+                headers.put("Userid", userId);
+                headers.put("Userids", gson.toJson(userIds));
+                headers.put("Type", type);
+                List<UserGroupModel> groupModels = aditoUserService.getGroups(params, headers);
+
+                groups = groupModels.stream().map(wsGroup -> {
+                    Group group = new GroupEntityImpl();
+                    group.setId(wsGroup.getId());
+                    group.setName(wsGroup.getName());
+                    group.setType(wsGroup.getType());
+                    return group;
+                }).collect(Collectors.toList());
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        List<Group> defaultGroups = CommandContextUtil.getGroupEntityManager(commandContext).findGroupByQueryCriteria(this);
+        groups.addAll(defaultGroups);
+
+        return groups;
+    }
+
+    private void _putIfSet (Map<String,List<String>> params, String name, String val)
+    {
+        if (val != null && !val.isEmpty())
+            params.put(name, Collections.singletonList(val));
     }
 
     // getters ////////////////////////////////////////////////////////

@@ -212,4 +212,8 @@ FLOWABLE.PROPERTY_CONFIG =
         "readModeTemplateUrl": "editor-app/configuration/properties/variable-aggregations-display-template.html",
         "writeModeTemplateUrl": "editor-app/configuration/properties/variable-aggregations-write-template.html"
     },
+    "flowable-jditoprocess" : {
+        "readModeTemplateUrl": "editor-app/configuration/properties/jditoprocess-property-display-template.html",
+        "writeModeTemplateUrl": "editor-app/configuration/properties/jditoprocess-property-write-mode-template.html"
+    }
 };

@@ -60,6 +60,12 @@ public class ApiModelsResource {
         return modelQueryService.importProcessModel(request, file);
     }
 
+    @PostMapping(value = "/import-process-xml", produces = "application/json", consumes = "text/plain")
+    public ModelRepresentation importProcessXML (HttpServletRequest request, @RequestBody String processXML, @RequestParam(required = false) String userName)
+    {
+        return modelQueryService.importProcessXML(request, processXML, userName);
+    }
+
     @PostMapping(value = "/models", produces = "application/json")
     public ModelRepresentation createModel(@RequestBody ModelRepresentation modelRepresentation) {
         modelRepresentation.setKey(modelRepresentation.getKey().replaceAll(" ", ""));

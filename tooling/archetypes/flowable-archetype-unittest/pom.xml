@@ -5,10 +5,10 @@
   <parent>
     <groupId>org.flowable</groupId>
     <artifactId>archetypes</artifactId>
-    <version>6.8.1</version>
+    <version>6.8.1.1-SNAPSHOT</version>
   </parent>
 
   <artifactId>flowable-archetype-unittest</artifactId>
   <description>Creates a new Flowable unit test.</description>
-  <packaging>jar</packaging>  
+  <packaging>jar</packaging>
 </project>

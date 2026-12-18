@@ -428,11 +428,11 @@ public class ModelServiceImpl implements ModelService {
         newModel.setKey(model.getKey());
         newModel.setModelType(model.getModelType());
         newModel.setCreated(Calendar.getInstance().getTime());
-        newModel.setCreatedBy(createdBy);
+        newModel.setCreatedBy(createdBy == null ? model.getCreatedBy() : createdBy);
         newModel.setDescription(model.getDescription());
         newModel.setModelEditorJson(editorJson);
         newModel.setLastUpdated(Calendar.getInstance().getTime());
-        newModel.setLastUpdatedBy(createdBy);
+        newModel.setLastUpdatedBy(createdBy == null ? model.getLastUpdatedBy() : createdBy);
         newModel.setTenantId(model.getTenantId());
 
         persistModel(newModel);
@@ -487,7 +487,8 @@ public class ModelServiceImpl implements ModelService {
 
     protected AbstractModel internalCreateNewModelVersion(Model modelObject, String comment, String updatedBy, boolean returnModelHistory) {
         modelObject.setLastUpdated(new Date());
-        modelObject.setLastUpdatedBy(updatedBy);
+        if (updatedBy != null)
+            modelObject.setLastUpdatedBy(updatedBy);
         modelObject.setComment(comment);
 
         ModelHistory historyModel = createNewModelhistory(modelObject);
@@ -542,7 +543,8 @@ public class ModelServiceImpl implements ModelService {
 
             modelObject.setVersion(modelObject.getVersion() + 1);
             modelObject.setLastUpdated(new Date());
-            modelObject.setLastUpdatedBy(updatedBy);
+            if (updatedBy != null)
+                modelObject.setLastUpdatedBy(updatedBy);
             modelObject.setName(name);
             modelObject.setKey(key);
             modelObject.setDescription(description);

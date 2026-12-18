@@ -71,7 +71,7 @@ angular.module('flowableModeler')
                 quickMenuDefinition = ['DecisionTableDecision', 'InformationRequirement', 'KnowledgeRequirement'];
                 ignoreForPaletteDefinition = [];
             } else {
-                quickMenuDefinition = ['UserTask', 'EndNoneEvent', 'ExclusiveGateway', 
+                quickMenuDefinition = ['UserTask', 'ServiceTask', 'EndNoneEvent', 'ExclusiveGateway',
                                          'CatchTimerEvent', 'ThrowNoneEvent', 'TextAnnotation',
                                          'SequenceFlow', 'Association'];
                                          

@@ -42,7 +42,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
         "org.flowable.ui.modeler.repository",
         "org.flowable.ui.modeler.security",
         "org.flowable.ui.common.repository",
-        "org.flowable.ui.common.tenant" })
+        "org.flowable.ui.common.tenant",
+        "org.flowable.aditoDataService" })
 public class ApplicationConfiguration {
 
     @Bean

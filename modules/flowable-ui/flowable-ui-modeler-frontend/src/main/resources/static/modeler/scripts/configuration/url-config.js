@@ -260,6 +260,25 @@ FLOWABLE.APP_URL = {
 
     getAboutInfoUrl: function () {
         return FLOWABLE.CONFIG.contextModelerRestRoot + '/rest/about-info';
-    }
+    },
 
+    getJditoProcessesUrl: function () {
+        return FLOWABLE.CONFIG.contextModelerRestRoot + '/rest/jditoprocesses';
+    },
+
+    getTaskVariablesUrl: function () {
+        return FLOWABLE.CONFIG.contextModelerRestRoot + '/rest/taskvariables';
+    },
+
+    getProcessDeployUrl: function (pModelId) {
+        return FLOWABLE.CONFIG.contextModelerRestRoot + '/rest/process-deploy/' + pModelId;
+    },
+
+    getAditoProcessDefinitionUrl: function () {
+        return FLOWABLE.CONFIG.contextModelerRestRoot + '/rest/adito-process-definition-url';
+    },
+
+    getConsumersUrl: function () {
+        return FLOWABLE.CONFIG.contextModelerRestRoot + '/rest/consumers';
+    }
 };

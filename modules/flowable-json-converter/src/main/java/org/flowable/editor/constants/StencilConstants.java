@@ -229,9 +229,11 @@ public interface StencilConstants {
     final String PROPERTY_FORM_NAME = "name";
     final String PROPERTY_FORM_TYPE = "type";
     final String PROPERTY_FORM_EXPRESSION = "expression";
+    final String PROPERTY_FORM_VISIBILITYEXPRESSION = "visibilityExpression";
     final String PROPERTY_FORM_VARIABLE = "variable";
     final String PROPERTY_FORM_DEFAULT = "default";
     final String PROPERTY_FORM_DATE_PATTERN = "datePattern";
+    final String PROPERTY_FORM_CONSUMER_NAME = "consumerName";
     final String PROPERTY_FORM_REQUIRED = "required";
     final String PROPERTY_FORM_READABLE = "readable";
     final String PROPERTY_FORM_WRITABLE = "writable";

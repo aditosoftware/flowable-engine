@@ -15,6 +15,7 @@ package org.flowable.ui.idm.service;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.flowable.aditoDataService.AditoUserService;
 import org.flowable.idm.api.Group;
 import org.flowable.idm.api.GroupQuery;
 import org.flowable.idm.api.User;
@@ -22,8 +23,10 @@ import org.flowable.idm.api.UserQuery;
 import org.flowable.ui.common.service.exception.BadRequestException;
 import org.flowable.ui.common.service.exception.NotFoundException;
 import org.flowable.ui.idm.constant.GroupTypes;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * @author Joram Barrez
@@ -32,14 +35,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class GroupServiceImpl extends AbstractIdmService implements GroupService {
 
+    @Autowired
+    private AditoUserService aditoUserService;
+
     @Override
     public List<Group> getGroupsForUser(String userId) {
-        return identityService.createGroupQuery().groupMember(userId).list();
+        return identityService.createGroupQuery(aditoUserService).groupMember(userId).list();
     }
 
     @Override
     public List<Group> getGroups(String filter) {
-        GroupQuery groupQuery = identityService.createGroupQuery();
+        GroupQuery groupQuery = identityService.createGroupQuery(aditoUserService);
         if (StringUtils.isNotEmpty(filter)) {
             groupQuery.groupNameLikeIgnoreCase("%" + (filter != null ? filter : "") + "%");
         }
@@ -48,7 +54,7 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
 
     @Override
     public Group getGroup(String groupId) {
-        return identityService.createGroupQuery().groupId(groupId).singleResult();
+        return identityService.createGroupQuery(aditoUserService).groupId(groupId).singleResult();
     }
 
     @Override
@@ -66,7 +72,7 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
     }
 
     protected UserQuery createUsersForGroupQuery(String groupId, String filter) {
-        UserQuery userQuery = identityService.createUserQuery().memberOfGroup(groupId);
+        UserQuery userQuery = identityService.createUserQuery(aditoUserService).memberOfGroup(groupId);
         if (StringUtils.isNotEmpty(filter)) {
             userQuery.userFullNameLikeIgnoreCase("%" + filter + "%");
         }
@@ -98,7 +104,7 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
             throw new BadRequestException("Group name required");
         }
 
-        Group group = identityService.createGroupQuery().groupId(groupId).singleResult();
+        Group group = identityService.createGroupQuery(aditoUserService).groupId(groupId).singleResult();
         if (group == null) {
             throw new NotFoundException();
         }
@@ -111,7 +117,7 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
 
     @Override
     public void deleteGroup(String groupId) {
-        Group group = identityService.createGroupQuery().groupId(groupId).singleResult();
+        Group group = identityService.createGroupQuery(aditoUserService).groupId(groupId).singleResult();
         if (group == null) {
             throw new NotFoundException();
         }
@@ -122,12 +128,12 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
     @Override
     public void addGroupMember(String groupId, String userId) {
         verifyGroupMemberExists(groupId, userId);
-        Group group = identityService.createGroupQuery().groupId(groupId).singleResult();
+        Group group = identityService.createGroupQuery(aditoUserService).groupId(groupId).singleResult();
         if (group == null) {
             throw new NotFoundException();
         }
 
-        User user = identityService.createUserQuery().userId(userId).singleResult();
+        User user = identityService.createUserQuery(aditoUserService).userId(userId).singleResult();
         if (user == null) {
             throw new NotFoundException();
         }
@@ -138,12 +144,12 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
     @Override
     public void deleteGroupMember(String groupId, String userId) {
         verifyGroupMemberExists(groupId, userId);
-        Group group = identityService.createGroupQuery().groupId(groupId).singleResult();
+        Group group = identityService.createGroupQuery(aditoUserService).groupId(groupId).singleResult();
         if (group == null) {
             throw new NotFoundException();
         }
 
-        User user = identityService.createUserQuery().userId(userId).singleResult();
+        User user = identityService.createUserQuery(aditoUserService).userId(userId).singleResult();
         if (user == null) {
             throw new NotFoundException();
         }
@@ -153,9 +159,9 @@ public class GroupServiceImpl extends AbstractIdmService implements GroupService
 
     protected void verifyGroupMemberExists(String groupId, String userId) {
         // Check existence
-        Group group = identityService.createGroupQuery().groupId(groupId).singleResult();
-        User user = identityService.createUserQuery().userId(userId).singleResult();
-        for (User groupMember : identityService.createUserQuery().memberOfGroup(groupId).list()) {
+        Group group = identityService.createGroupQuery(aditoUserService).groupId(groupId).singleResult();
+        User user = identityService.createUserQuery(aditoUserService).userId(userId).singleResult();
+        for (User groupMember : identityService.createUserQuery(aditoUserService).memberOfGroup(groupId).list()) {
             if (groupMember.getId().equals(userId)) {
                 user = groupMember;
             }

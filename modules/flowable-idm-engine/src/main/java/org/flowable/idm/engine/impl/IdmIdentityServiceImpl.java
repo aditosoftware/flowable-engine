@@ -14,6 +14,7 @@ package org.flowable.idm.engine.impl;
 
 import java.util.List;
 
+import org.flowable.aditoDataService.AditoUserService;
 import org.flowable.common.engine.impl.identity.Authentication;
 import org.flowable.common.engine.impl.service.CommonEngineServiceImpl;
 import org.flowable.idm.api.Group;
@@ -77,6 +78,11 @@ public class IdmIdentityServiceImpl extends CommonEngineServiceImpl<IdmEngineCon
         return commandExecutor.execute(new CreateGroupCmd(groupId));
     }
 
+    public IdmIdentityServiceImpl()
+    {
+        super();
+    }
+
     @Override
     public User newUser(String userId) {
         return commandExecutor.execute(new CreateUserCmd(userId));
@@ -103,6 +109,11 @@ public class IdmIdentityServiceImpl extends CommonEngineServiceImpl<IdmEngineCon
     }
 
     @Override
+    public UserQuery createUserQuery(AditoUserService aditoUserService) {
+        return commandExecutor.execute(new CreateUserQueryCmd(aditoUserService));
+    }
+
+    @Override
     public NativeUserQuery createNativeUserQuery() {
         return new NativeUserQueryImpl(commandExecutor);
     }
@@ -110,6 +121,11 @@ public class IdmIdentityServiceImpl extends CommonEngineServiceImpl<IdmEngineCon
     @Override
     public GroupQuery createGroupQuery() {
         return commandExecutor.execute(new CreateGroupQueryCmd());
+    }
+
+    @Override
+    public GroupQuery createGroupQuery(AditoUserService aditoUserService) {
+        return commandExecutor.execute(new CreateGroupQueryCmd(aditoUserService));
     }
 
     @Override

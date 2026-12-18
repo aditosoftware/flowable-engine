@@ -6,7 +6,9 @@
             "CASEMODELS": "Case models",
             "FORMS": "Forms",
             "DECISIONS": "Decisions",
-            "APPS": "Apps"
+            "DECISION-TABLES": "Decision Tables",
+            "APPS": "Apps",
+            "PROCESS-DEFINITIONS" : "Workflow definitions"
         },
         "TITLE": {
             "SELECT-GROUP" :"Select group",
@@ -998,6 +1000,12 @@
           "CANCELREMAININGINSTANCES" : {
             "TITLE" : "Cancel remaining instances",
             "DESCRIPTION" : "Cancel the remaining instances for the adhoc sub process?"
+          }
+        },
+        "JDITOPROCESSPACKAGE" : {
+          "JDITOPROCESS" : {
+            "TITLE" : "jDito process",
+            "DESCRIPTION" : "The jDito-process that shall be executed"
           }
         }
 
@@ -2185,7 +2193,8 @@
             "EDIT-CONFIRM": "Save",
             "DELETE-CONFIRM": "Delete process model",
             "USE-AS-NEW-VERSION": "Use as new version",
-            "FAVORITE": "Favorite this model"
+            "FAVORITE": "Favorite this model",
+            "DEPLOY" : "Deploy this model"
 
         },
         "DETAILS": {
@@ -2227,10 +2236,12 @@
           }
         },
         "ALERT": {
-          "EDIT-CONFIRM": "Model updated"
+          "EDIT-CONFIRM": "Model updated",
+          "DEPLOY-CONFIRM": "Model deployed"
         },
         "ERROR": {
-          "NOT-FOUND": "The requested model does not exist"
+          "NOT-FOUND": "The requested model does not exist",
+          "DEPLOY-FAILURE": "Model could not be deployed"
         }
     },
 
@@ -2707,6 +2718,7 @@
     "ACTION.OK" : "Ok",
     "ACTION.SAVE" : "Save",
     "ACTION.SAVE-AND-CLOSE" : "Save and close editor",
+    "ACTION.SAVE-AND-DEPLOY" : "Save and deploy",
     "ACTION.SEND" : "Send",
     "ACTION.CANCEL" : "Cancel",
     "ACTION.SELECT" : "Select",
@@ -2811,8 +2823,12 @@
     "PROPERTY.FIELDS.STRINGVALUE" : "String value",
     "PROPERTY.FIELDS.STRINGVALUE.PLACEHOLDER" : "Enter a string value",
     "PROPERTY.FIELDS.STRING" : "String",
-    "PROPERTY.FIELDS.STRING.PLACEHOLDER" : "Enter a string",
-    "PROPERTY.FIELDS.IMPLEMENTATION" : "Implementation",
+  "PROPERTY.FIELDS.STRING.PLACEHOLDER" : "Enter a string",
+  "PROPERTY.FIELDS.NUMBER.PLACEHOLDER" : "Enter a number",
+  "PROPERTY.FIELDS.DATE.PLACEHOLDER" : "Enter a date",
+  "PROPERTY.FIELDS.IMPLEMENTATION" : "Implementation",
+  "PROPERTY.FIELDS.VALUE" : "Value",
+  "PROPERTY.FIELDS.PARAMETER" : "Parameter",
 
     "PROPERTY.EXCEPTIONS" : "{{length}} exceptions",
     "PROPERTY.EXCEPTIONS.EMPTY" : "No exceptions selected",
@@ -2856,6 +2872,9 @@
     "PROPERTY.FORMPROPERTIES.REQUIRED" : "Required",
     "PROPERTY.FORMPROPERTIES.READABLE" : "Readable",
     "PROPERTY.FORMPROPERTIES.WRITABLE" : "Writable",
+    "PROPERTY.FORMPROPERTIES.VISIBILITYEXPRESSION" : "Visibility expression",
+    "PROPERTY.FORMPROPERTIES.VISIBILITYEXPRESSION.PLACEHOLDER" : "Enter an expression",
+    "PROPERTY.FORMPROPERTIES.CONSUMERNAME": "Consumer",
 
     "PROPERTY.INPARAMETERS.VALUE" : "{{length}} in-parameters",
     "PROPERTY.INPARAMETERS.EMPTY" : "No in-parameters configured",
