@@ -151,7 +151,11 @@ public abstract class CmmnTestHelper {
             CmmnManagementService cmmnManagementService = cmmnEngineConfiguration.getCmmnManagementService();
             List<HistoryJob> historyJobs = cmmnManagementService.createHistoryJobQuery().list();
             for (HistoryJob historyJob : historyJobs) {
-                cmmnManagementService.deleteHistoryJob(historyJob.getId());
+                try {
+                    cmmnManagementService.deleteHistoryJob(historyJob.getId());
+                } catch (FlowableObjectNotFoundException e) {
+                    // The async history executor already processed and removed the history job.
+                }
             }
         }
 

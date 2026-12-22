@@ -32,6 +32,7 @@ import org.flowable.engine.impl.history.async.HistoryJsonConstants;
 import org.flowable.engine.impl.persistence.entity.HistoricDetailEntityManager;
 import org.flowable.engine.impl.persistence.entity.HistoricDetailVariableInstanceUpdateEntity;
 import org.flowable.engine.impl.persistence.entity.data.HistoricDetailDataManager;
+import org.flowable.engine.impl.util.CommandContextUtil;
 import org.flowable.job.service.impl.persistence.entity.HistoryJobEntity;
 import org.flowable.variable.api.types.VariableType;
 import org.flowable.variable.api.types.VariableTypes;
@@ -57,10 +58,16 @@ public class HistoricDetailVariableUpdateHistoryJsonTransformer extends Abstract
         Boolean isMiRootExecution = getBooleanFromJson(historicalData, HistoryJsonConstants.IS_MULTI_INSTANCE_ROOT_EXECUTION, false);
         
         if (!isMiRootExecution && StringUtils.isNotEmpty(activityId)) {
-            HistoricActivityInstance activityInstance = findHistoricActivityInstance(commandContext, 
-                    getStringFromJson(historicalData, HistoryJsonConstants.SOURCE_EXECUTION_ID), activityId);
+            String sourceExecutionId = getStringFromJson(historicalData, HistoryJsonConstants.SOURCE_EXECUTION_ID);
+            HistoricActivityInstance activityInstance = findHistoricActivityInstance(commandContext, sourceExecutionId, activityId);
             if (activityInstance == null) {
-                return false;
+                // When the execution no longer exists, the activity was never started or the execution was interrupted
+                // before its async start job could run. Keep the variable update (without an activity instance reference)
+                // instead of retrying the job until it lands in the dead letter table.
+                if (StringUtils.isEmpty(sourceExecutionId)
+                        || CommandContextUtil.getExecutionEntityManager(commandContext).findById(sourceExecutionId) != null) {
+                    return false;
+                }
             }
         }
         return true;

@@ -308,7 +308,7 @@ public class AsyncCmmnHistoryManager extends AbstractAsyncCmmnHistoryManager {
 
     @Override
     public void recordPlanItemInstanceUpdated(PlanItemInstanceEntity planItemInstanceEntity) {
-        recordPlanItemInstanceFull(planItemInstanceEntity, null);
+        recordPlanItemInstanceFull(planItemInstanceEntity, cmmnEngineConfiguration.getClock().getCurrentTime());
     }
 
     @Override

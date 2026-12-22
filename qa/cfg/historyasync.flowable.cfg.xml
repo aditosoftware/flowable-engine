@@ -41,6 +41,8 @@
 
     <property name="asyncHistoryEnabled" value="true" />
     <property name="asyncHistoryExecutorDefaultAsyncJobAcquireWaitTime" value="1000" />
+    <property name="asyncHistoryExecutorCorePoolSize" value="1" />
+    <property name="asyncHistoryExecutorMaxPoolSize" value="1" />
     <property name="asyncHistoryExecutorNumberOfRetries" value="100" />
 
     <property name="defaultFailedJobWaitTime" value="1" />

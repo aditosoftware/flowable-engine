@@ -7,23 +7,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 
+import org.flowable.common.engine.impl.test.CleanTest;
 import org.flowable.engine.impl.test.JobTestHelper;
 import org.flowable.engine.impl.test.PluggableFlowableTestCase;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+@CleanTest
 public class ParallelMultiInstanceAsyncTest extends PluggableFlowableTestCase {
-
-    @AfterEach
-    public void cleanup() {
-        repositoryService.createDeploymentQuery().list().forEach(deployment -> repositoryService.deleteDeployment(deployment.getId(), true));
-    }
 
     @Test
     public void testAsyncNonExclusiveParallelMultiInstanceSubProcess() {
