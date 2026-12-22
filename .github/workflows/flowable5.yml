@@ -4,6 +4,8 @@ on: [push]
 
 jobs:
   test_jdk:
+    # Deactivated: ADITO does not use Flowable 5 compatibility and does not maintain its legacy test matrix.
+    if: ${{ false }}
     name: Flowable 5 Tests
     runs-on: ubuntu-latest
     env:

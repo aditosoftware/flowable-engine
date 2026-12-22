@@ -44,9 +44,9 @@ public interface HistoryJsonConstants {
             HistoryJsonConstants.TYPE_SUBPROCESS_INSTANCE_START,
             HistoryJsonConstants.TYPE_IDENTITY_LINK_CREATED,
             HistoryJsonConstants.TYPE_IDENTITY_LINK_DELETED,
-            HistoryJsonConstants.TYPE_PROCESS_INSTANCE_DELETED_BY_PROCDEF_ID,
+            HistoryJsonConstants.TYPE_PROCESS_INSTANCE_END,
             HistoryJsonConstants.TYPE_PROCESS_INSTANCE_DELETED,
-            HistoryJsonConstants.TYPE_PROCESS_INSTANCE_END
+            HistoryJsonConstants.TYPE_PROCESS_INSTANCE_DELETED_BY_PROCDEF_ID
     );
     
     String TYPE_PROCESS_INSTANCE_START = "process-instance-start";
